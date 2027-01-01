@@ -60,14 +60,26 @@ section h2 {
   clip-path: polygon(0 0, 100% 0, calc(100% - 1rem) 50%, 100% 100%, 0 100%, 1rem 50%);
 }
 
+/* The game's red panel button: cut corners, a thin metal rim, a dark red face and gold text. */
 .button {
-  display: inline-block; font: 700 1.3rem Almendra, Georgia, serif; text-decoration: none; color: #ffdf6e;
-  background: linear-gradient(#a82a1a, #6d120b 60%, #4d0a05); border: 2px solid var(--gold); border-radius: 6px;
-  padding: .65rem 1.8rem; text-shadow: 0 2px 0 #000; cursor: pointer;
-  box-shadow: 0 0 0 2px #1a0d06, 0 6px 0 2px #1a0d06, inset 0 1px 0 #ffffff4d;
+  position: relative; isolation: isolate; display: inline-block; border: 0; background: none; cursor: pointer;
+  padding: .7rem 2.25rem; font: 800 1.2rem/1.4 Alegreya, Georgia, serif; text-decoration: none;
+  color: #ffd100; text-shadow: 1px 2px 0 #000; filter: drop-shadow(0 3px 3px #000c);
 }
-.button:hover { filter: brightness(1.2); }
-.button:active { transform: translateY(4px); box-shadow: 0 0 0 2px #1a0d06, 0 2px 0 2px #1a0d06; }
+.button::before, .button::after {
+  content: ""; position: absolute; z-index: -1;
+  clip-path: polygon(var(--cut) 0, calc(100% - var(--cut)) 0, 100% var(--cut), 100% calc(100% - var(--cut)), calc(100% - var(--cut)) 100%, var(--cut) 100%, 0 calc(100% - var(--cut)), 0 var(--cut));
+}
+.button::before { --cut: 9px; inset: 0; background: linear-gradient(#a39d94, #55504a 30%, #2b2825 70%, #6b655d); }
+.button::after {
+  --cut: 7px; inset: 3px;
+  background: linear-gradient(#0000 45%, #00000040), linear-gradient(90deg, #4a0302, #7c0a07 12%, #7c0a07 88%, #4a0302);
+  box-shadow: inset 0 0 0 1px #000, inset 0 2px 0 1px #d8564055, inset 0 -3px 5px #000a;
+}
+.button:hover { color: #fff; filter: drop-shadow(0 0 7px #ff7a3899); }
+.button:hover::after { filter: brightness(1.35); }
+.button:active { padding: calc(.7rem + 2px) calc(2.25rem - 1px) calc(.7rem - 2px) calc(2.25rem + 1px); }
+.button:active::after { filter: brightness(.8); }
 
 /* A gold-trimmed frame, used for the stage, the screenshots and the cards. */
 .stage, .stats li, .shots img, .scroll {
