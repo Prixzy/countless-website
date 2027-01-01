@@ -1,0 +1,3 @@
+User-agent: *
+Allow: /
+Sitemap: https://prixzy.github.io/countless-website/sitemap.xml

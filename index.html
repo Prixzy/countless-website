@@ -1,0 +1,351 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Countless: WoW Forever statistics for your characters</title>
+<meta name="description" content="Countless is an addon that shows your WoW Forever statistics: deaths, kills, gold, time per level, jumps, /rolls and more, for every character.">
+<link rel="canonical" href="https://prixzy.github.io/countless-website/">
+<meta property="og:type" content="website">
+<meta property="og:title" content="Countless: WoW Forever statistics for your characters">
+<meta property="og:description" content="How many times did you jump? Countless keeps count of what your characters do.">
+<meta property="og:url" content="https://prixzy.github.io/countless-website/">
+<meta property="og:image" content="https://prixzy.github.io/countless-website/img/preview.png">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<meta name="twitter:card" content="summary_large_image">
+<link rel="icon" href="img/favicon.png">
+<link rel="apple-touch-icon" href="img/icon-180.png">
+<style>
+/* Fonts are self-hosted and the artwork is CSS and SVG: no requests to other sites. */
+@font-face { font-family: Almendra; font-weight: 700; font-display: swap; src: url(fonts/almendra-latin-700-normal.woff2) format("woff2"); }
+@font-face { font-family: Alegreya; font-weight: 500; font-display: swap; src: url(fonts/alegreya-latin-500-normal.woff2) format("woff2"); }
+@font-face { font-family: Alegreya; font-weight: 800; font-display: swap; src: url(fonts/alegreya-latin-800-normal.woff2) format("woff2"); }
+
+:root {
+  --wood: #24160d;
+  --leather: #7a1f17;
+  --parchment: #ead9ae;
+  --ink: #2d1b0c;
+  --gold: #e8b93f;
+  --gold-dark: #8a6420;
+  --cream: #f4e8c8;
+  --grain: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='160' height='160'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.75' numOctaves='3'/%3E%3CfeColorMatrix values='0 0 0 0 .35 0 0 0 0 .22 0 0 0 0 .08 0 0 0 .22 0'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)'/%3E%3C/svg%3E");
+}
+* { box-sizing: border-box; }
+html { color-scheme: dark; -webkit-text-size-adjust: 100%; }
+body {
+  margin: 0; color: var(--cream); font: 500 1.2rem/1.55 Alegreya, Georgia, serif; overflow-x: hidden;
+  /* Dark wooden planks. */
+  background:
+    radial-gradient(70rem 40rem at 50% 12rem, #ffb64a26, transparent 70%),
+    repeating-linear-gradient(90deg, #0000 0 11.5rem, #00000080 11.5rem 11.7rem, #ffffff0d 11.7rem 11.8rem, #0000 11.8rem 12rem),
+    repeating-linear-gradient(91deg, #00000026 0 3px, #0000 3px 17px, #ffffff08 17px 19px, #0000 19px 41px),
+    var(--wood);
+}
+h1, h2 { font-family: Almendra, Georgia, serif; font-weight: 700; line-height: 1.1; text-wrap: balance; margin: 0; }
+h1 { font-size: clamp(2.5rem, 8vw, 4.75rem); color: var(--cream); text-shadow: 0 3px 0 #000; }
+h2 { font-size: clamp(1.7rem, 4.5vw, 2.5rem); }
+p { margin: 0; }
+a { color: var(--gold); text-underline-offset: .18em; }
+:focus-visible { outline: 3px solid #fff; outline-offset: 4px; }
+.wrap { max-width: 64rem; margin: 0 auto; padding: 0 1.25rem; }
+
+/* Section headings hang on a red banner with notched ends. */
+section h2 {
+  width: fit-content; max-width: 100%; margin: 0 auto; padding: .55rem 2.5rem .7rem; text-align: center; color: var(--gold);
+  background: linear-gradient(#97291d, var(--leather) 55%, #571009);
+  border-block: 3px solid var(--gold-dark); text-shadow: 0 2px 0 #000;
+  clip-path: polygon(0 0, 100% 0, calc(100% - 1rem) 50%, 100% 100%, 0 100%, 1rem 50%);
+}
+
+.button {
+  display: inline-block; font: 700 1.3rem Almendra, Georgia, serif; text-decoration: none; color: #ffdf6e;
+  background: linear-gradient(#a82a1a, #6d120b 60%, #4d0a05); border: 2px solid var(--gold); border-radius: 6px;
+  padding: .65rem 1.8rem; text-shadow: 0 2px 0 #000; cursor: pointer;
+  box-shadow: 0 0 0 2px #1a0d06, 0 6px 0 2px #1a0d06, inset 0 1px 0 #ffffff4d;
+}
+.button:hover { filter: brightness(1.2); }
+.button:active { transform: translateY(4px); box-shadow: 0 0 0 2px #1a0d06, 0 2px 0 2px #1a0d06; }
+
+/* A gold-trimmed frame, used for the stage, the screenshots and the cards. */
+.stage, .stats li, .shots img, .scroll {
+  border: 3px solid var(--gold-dark); border-radius: 6px;
+  box-shadow: 0 0 0 2px #120903, inset 0 0 0 1px #f7d77a80, 0 14px 30px #0009;
+}
+
+/* Hero: the page counts your jumps. */
+.hero { text-align: center; padding-top: 2.5rem; }
+h1 .word { display: block; color: var(--gold); }
+.word.swap { animation: swap .45s cubic-bezier(.2, 1.6, .4, 1); }
+@keyframes swap { from { transform: translateY(.6em) rotate(6deg); opacity: 0; } }
+.hero .intro { max-width: 34rem; margin: 1.25rem auto .75rem; }
+.hero .private { margin-bottom: 2rem; }
+.hero .private strong { color: var(--gold); }
+.scroll .private { margin-top: 1.25rem; }
+.note { margin-bottom: 1.5rem; padding-bottom: 1.25rem; border-bottom: 2px solid #8a642066; font-size: 1rem; }
+.stage {
+  position: relative; height: 19rem; overflow: hidden;
+  background: linear-gradient(#0000 15.5rem, #6b4a25 15.5rem 15.75rem, #3a2712 15.75rem),
+    radial-gradient(18rem 14rem at 50% 12rem, #ffcf6b55, transparent), #150d07;
+}
+.count { position: absolute; inset: .75rem 0 auto; font: 700 clamp(5rem, 20vw, 7.5rem)/1 Almendra, Georgia, serif; color: var(--gold); opacity: .3; font-variant-numeric: tabular-nums; }
+.hopper { position: absolute; left: 50%; bottom: 3rem; width: 12rem; height: auto; margin-left: -6rem; filter: drop-shadow(0 6px 6px #000a); cursor: pointer; transform-origin: 50% 100%; }
+.hopper.jump { animation: jump .55s ease-out; }
+@keyframes jump {
+  12% { transform: scale(1.15, .8); }
+  50% { transform: translateY(-7rem) scale(.94, 1.08); }
+  88% { transform: scale(1.12, .86); }
+}
+/* The number that floats up from a jump, like combat text. */
+.plus { position: absolute; left: 50%; bottom: 10rem; font: 700 2rem Almendra, Georgia, serif; color: #ffe27a; text-shadow: 0 2px 0 #000; pointer-events: none; animation: rise 1s ease-out forwards; }
+@keyframes rise { to { transform: translateY(-6rem); opacity: 0; } }
+.controls { display: flex; flex-wrap: wrap; justify-content: center; align-items: center; gap: 1rem 2rem; padding-top: 1.75rem; }
+
+/* What it tracks: parchment cards, and each stat acts itself out. */
+section { padding-top: 5.5rem; }
+.stats { display: grid; grid-template-columns: repeat(auto-fit, minmax(17rem, 1fr)); gap: 1.5rem; margin: 2.5rem 0 0; padding: 0; list-style: none; }
+.stats li, .scroll { background: var(--grain), radial-gradient(#f3e6c0, var(--parchment) 60%, #c9ac70); color: var(--ink); }
+.stats li { padding: 1rem 1.25rem 1.25rem; }
+.stats strong { display: block; font: 700 1.5rem Almendra, Georgia, serif; margin: .75rem 0 .25rem; color: var(--leather); }
+.scene { position: relative; height: 6rem; overflow: hidden; }
+.scene * { position: absolute; }
+
+.ring { left: 50%; top: 50%; width: 5rem; height: 5rem; margin: -2.5rem; border: 3px dashed #2d1b0c55; border-radius: 50%; }
+.runner { left: 50%; top: 50%; width: 1.1rem; height: 1.1rem; margin: -.55rem; border-radius: 50%; background: var(--leather); border: 2px solid var(--ink); animation: orbit 1.6s linear infinite; }
+@keyframes orbit { from { transform: rotate(0) translateX(2.5rem); } to { transform: rotate(360deg) translateX(2.5rem); } }
+
+.die { left: 50%; top: .75rem; width: 4.5rem; height: 4.5rem; margin-left: -2.25rem; display: grid; place-items: center; background: linear-gradient(135deg, #a5301f, #5c1009); color: #ffdf6e; border: 2px solid var(--ink); border-radius: .8rem; font: 700 1.9rem Almendra, Georgia, serif; font-style: normal; animation: wobble 2.4s ease-in-out infinite; }
+@keyframes wobble { 0%, 60%, 100% { transform: rotate(0); } 70% { transform: rotate(-14deg); } 80% { transform: rotate(12deg); } 90% { transform: rotate(-6deg); } }
+
+.coin { left: 50%; width: 4rem; height: .95rem; margin-left: -2rem; border-radius: 50%; background: linear-gradient(90deg, #b9881f, #ffe07a 35%, #d6a431); border: 2px solid #6d4c10; animation: drop 3s ease-in infinite backwards; }
+.coin:nth-child(1) { top: 4.6rem; }
+.coin:nth-child(2) { top: 3.6rem; animation-delay: .25s; }
+.coin:nth-child(3) { top: 2.6rem; animation-delay: .5s; }
+.coin:nth-child(4) { top: 1.6rem; animation-delay: .75s; }
+@keyframes drop { 0% { transform: translateY(-6rem); } 18%, 90% { transform: none; opacity: 1; } 100% { opacity: 0; } }
+
+.ground { left: 25%; right: 25%; bottom: .4rem; height: 4px; background: var(--ink); }
+.fall { left: 50%; top: 0; width: 2rem; height: 2rem; margin-left: -1rem; border-radius: .5rem; background: var(--leather); border: 2px solid var(--ink); animation: fall 2.2s cubic-bezier(.6, 0, 1, .6) infinite; }
+@keyframes fall { 0% { transform: none; } 55% { transform: translateY(3.4rem) rotate(180deg); } 60%, 100% { transform: translateY(4.4rem) rotate(180deg) scale(1.6, .25); } }
+
+.step { width: 1.4rem; height: .9rem; border-radius: 50%; background: var(--ink); animation: step 2.8s infinite backwards; }
+.step:nth-child(odd) { top: 1.9rem; }
+.step:nth-child(even) { top: 3.4rem; }
+.step:nth-child(1) { left: 10%; }
+.step:nth-child(2) { left: 24%; animation-delay: .3s; }
+.step:nth-child(3) { left: 38%; animation-delay: .6s; }
+.step:nth-child(4) { left: 52%; animation-delay: .9s; }
+.step:nth-child(5) { left: 66%; animation-delay: 1.2s; }
+.step:nth-child(6) { left: 80%; animation-delay: 1.5s; }
+@keyframes step { 0% { opacity: 0; } 8%, 40% { opacity: .85; } 60%, 100% { opacity: 0; } }
+
+.face { left: 50%; top: 50%; width: 5.5rem; height: 5.5rem; margin: -2.75rem; border: 5px solid var(--gold-dark); background: #fbf2d4; border-radius: 50%; box-shadow: 0 0 0 2px var(--ink); }
+.hand { left: 50%; top: 50%; width: 4px; height: 2rem; margin-left: -2px; background: var(--leather); transform-origin: 50% 0; animation: tick 4s steps(12) infinite; }
+@keyframes tick { to { transform: rotate(360deg); } }
+
+.also { margin: 2rem auto 0; max-width: 40rem; text-align: center; }
+
+/* Screenshots */
+.howto { margin-top: 1.25rem; text-align: center; }
+.shots { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 24rem), 1fr)); gap: 1.5rem; margin-top: 2rem; align-items: center; }
+figure { margin: 0; }
+img { display: block; max-width: 100%; height: auto; }
+figcaption { margin-top: 1rem; font-size: 1.05rem; text-align: center; }
+
+/* What this page counted, on a scroll. */
+.end { text-align: center; }
+.scroll { max-width: 46rem; margin: 2.5rem auto 0; padding: 2rem 1.5rem; }
+.tally { display: grid; grid-template-columns: repeat(auto-fit, minmax(8rem, 1fr)); gap: 1.5rem; margin: 0 0 1.5rem; }
+.tally div { display: flex; flex-direction: column-reverse; justify-content: flex-end; }
+.tally dd { margin: 0; font: 700 3.5rem/1.1 Almendra, Georgia, serif; color: var(--leather); font-variant-numeric: tabular-nums; }
+.end .cta { margin-top: 2.5rem; }
+footer { margin-top: 6rem; background: #120903; border-top: 3px solid var(--gold-dark); padding: 2rem 0; font-size: 1rem; }
+
+@media (max-width: 34rem) {
+  section h2 { padding-inline: 1.6rem; font-size: 1.5rem; }
+}
+@media (hover: none) {
+  .keys { display: none; }
+}
+@media (prefers-reduced-motion: reduce) {
+  *, .hopper.jump { animation: none !important; }
+  .plus { display: none; }
+}
+</style>
+</head>
+<body>
+
+<main class="wrap">
+  <header class="hero">
+    <h1>How many times did you <span class="word" id="word">jump?</span></h1>
+    <p class="intro">Countless is an addon that keeps WoW Forever statistics for your characters, from deaths and gold to jumps and rolls of 1.</p>
+    <p class="private"><strong>Your stats stay with you.</strong> Countless doesn’t send your data anywhere.</p>
+
+    <div class="stage" id="stage">
+      <p class="count" id="count" aria-live="polite">0</p>
+      <img class="hopper" id="hopper" src="img/countless-book.webp" width="386" height="277" alt="">
+    </div>
+
+    <div class="controls">
+      <button class="button" id="jump" type="button">Jump</button>
+      <span class="keys">or press the space bar</span>
+    </div>
+  </header>
+
+  <section aria-labelledby="tracks">
+    <h2 id="tracks">What Countless counts</h2>
+    <ul class="stats">
+      <li>
+        <div class="scene" aria-hidden="true"><i class="ring"></i><i class="runner"></i></div>
+        <strong>Circles run</strong>
+        <p>For all that waiting on the tank. Jumps too.</p>
+      </li>
+      <li>
+        <div class="scene" aria-hidden="true"><i class="die" id="die">77</i></div>
+        <strong>Rolls</strong>
+        <p>Your average /roll, your 1s and 100s, and the need and greed rolls you won.</p>
+      </li>
+      <li>
+        <div class="scene" aria-hidden="true"><i class="coin"></i><i class="coin"></i><i class="coin"></i><i class="coin"></i></div>
+        <strong>Gold</strong>
+        <p>Earned, spent, the most you’ve owned, and what went to repairs.</p>
+      </li>
+      <li>
+        <div class="scene" aria-hidden="true"><i class="ground"></i><i class="fall"></i></div>
+        <strong>Deaths</strong>
+        <p>Where you died, at what level, and your last 20 deaths.</p>
+      </li>
+      <li>
+        <div class="scene" aria-hidden="true"><i class="step"></i><i class="step"></i><i class="step"></i><i class="step"></i><i class="step"></i><i class="step"></i></div>
+        <strong>Travel</strong>
+        <p>Distance on foot, mounted, swimming and on flight paths, and places visited.</p>
+      </li>
+      <li>
+        <div class="scene" aria-hidden="true"><i class="face"></i><i class="hand"></i></div>
+        <strong>Time</strong>
+        <p>Per level, in combat, AFK and dead, and which hours you play.</p>
+      </li>
+    </ul>
+    <p class="also">Also combat and PvP, loot and fishing, professions, quests, dungeons, emotes and mail, along with the statistics WoW keeps itself.</p>
+  </section>
+
+  <section aria-labelledby="window">
+    <h2 id="window">All your characters in one window</h2>
+    <p class="howto">Type /cl in game. The character names in these screenshots are made up.</p>
+    <div class="shots">
+    <figure>
+      <img src="img/countless-combat-kills.webp" width="922" height="787" loading="lazy" alt="The Countless window in WoW Forever, showing total kills for all characters and split by character">
+      <figcaption>Total kills, together and for each character.</figcaption>
+    </figure>
+    <figure>
+      <img src="img/countless-inspect.webp" width="579" height="371" loading="lazy" alt="Countless showing another player’s statistics: most gold owned, total gold, kills, deaths, dungeons, bosses and health potions">
+      <figcaption>Inspect another player to see the statistics WoW keeps for them.</figcaption>
+    </figure>
+    </div>
+  </section>
+
+  <section class="end" aria-labelledby="yours">
+    <h2 id="yours">This page counted you too</h2>
+    <div class="scroll">
+    <dl class="tally">
+      <div><dt>jumps</dt><dd id="t-jumps">0</dd></div>
+      <div><dt>clicks</dt><dd id="t-clicks">0</dd></div>
+      <div><dt>circles with your pointer</dt><dd id="t-circles">0</dd></div>
+      <div><dt>seconds here</dt><dd id="t-seconds">0</dd></div>
+    </dl>
+    <p class="note">These four numbers stay in your browser and are gone when you leave.</p>
+    <p>Countless does this for your characters, from the day you install it. Where WoW already keeps a lifetime number, it shows that one.</p>
+    <p class="private"><strong>Your stats stay with you.</strong> Countless doesn’t send your data anywhere. It’s saved on your own computer, only to show it to you.</p>
+    </div>
+    <p class="cta"><a class="button" href="https://www.curseforge.com/wow/addons/countless">Get Countless on CurseForge</a></p>
+  </section>
+</main>
+
+<footer>
+  <div class="wrap">
+    <p>Countless is built with Claude and tested in game. <a href="https://github.com/Prixzy/Countless">Code on GitHub</a>. A fan project, not affiliated with Blizzard Entertainment.</p>
+  </div>
+</footer>
+
+<script>
+const $ = (id) => document.getElementById(id);
+const counts = { jumps: 0, clicks: 0, circles: 0, seconds: 0 };
+const calm = matchMedia("(prefers-reduced-motion: reduce)").matches;
+
+function add(key) {
+  counts[key] += 1;
+  $("t-" + key).textContent = counts[key];
+}
+
+// Restart a CSS animation that may already have run.
+function replay(element, className) {
+  element.classList.remove(className);
+  element.getBoundingClientRect();
+  element.classList.add(className);
+}
+
+function jump() {
+  add("jumps");
+  $("count").textContent = counts.jumps;
+  replay($("hopper"), "jump");
+
+  const plus = document.createElement("span");
+  plus.className = "plus";
+  plus.textContent = "+1";
+  plus.setAttribute("aria-hidden", "true");
+  plus.addEventListener("animationend", () => plus.remove());
+  $("stage").append(plus);
+}
+
+$("jump").addEventListener("click", jump);
+$("hopper").addEventListener("pointerdown", jump);
+
+// Space jumps while the little book is on screen; otherwise it scrolls as usual.
+addEventListener("keydown", (event) => {
+  const onControl = event.target.closest("button, a, input");
+  const inView = $("hopper").getBoundingClientRect().bottom > 0;
+  if (event.code !== "Space" || onControl || !inView) return;
+  event.preventDefault();
+  if (!event.repeat) jump();
+});
+
+addEventListener("pointerdown", () => add("clicks"));
+setInterval(() => { if (!document.hidden) add("seconds"); }, 1000);
+
+// A circle is a full turn of the pointer's direction, the same way round.
+let last, heading, turned = 0;
+addEventListener("pointermove", (event) => {
+  const point = { x: event.clientX, y: event.clientY };
+  if (!last) { last = point; return; }
+  const dx = point.x - last.x;
+  const dy = point.y - last.y;
+  if (Math.hypot(dx, dy) < 8) return;
+  const next = Math.atan2(dy, dx);
+  if (heading !== undefined) {
+    const change = Math.atan2(Math.sin(next - heading), Math.cos(next - heading));
+    if (Math.abs(change) > 1.6) turned = 0; // a sharp corner is no circle
+    else turned += change;
+    if (Math.abs(turned) >= 2 * Math.PI) {
+      add("circles");
+      turned = 0;
+    }
+  }
+  heading = next;
+  last = point;
+});
+
+if (!calm) {
+  const words = ["jump?", "die?", "roll a 1?", "hearth?", "run in circles?"];
+  let i = 0;
+  setInterval(() => {
+    i = (i + 1) % words.length;
+    $("word").textContent = words[i];
+    replay($("word"), "swap");
+  }, 2200);
+
+  setInterval(() => { $("die").textContent = 1 + Math.floor(Math.random() * 100); }, 2400);
+}
+</script>
+</body>
+</html>
