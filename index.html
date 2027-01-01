@@ -82,6 +82,7 @@ h1 .word { display: block; color: var(--gold); }
 @keyframes swap { from { transform: translateY(.6em) rotate(6deg); opacity: 0; } }
 .hero .intro { max-width: 34rem; margin: 1.25rem auto .75rem; }
 .hero .private { margin-bottom: 2rem; }
+.top-cta { margin: 1.25rem 0 1.5rem; }
 .hero .private strong { color: var(--gold); }
 .scroll .private { margin-top: 1.25rem; }
 .note { margin-bottom: 1.5rem; padding-bottom: 1.25rem; border-bottom: 2px solid #8a642066; font-size: 1rem; }
@@ -102,6 +103,13 @@ h1 .word { display: block; color: var(--gold); }
 .plus { position: absolute; left: 50%; bottom: 10rem; font: 700 2rem Almendra, Georgia, serif; color: #ffe27a; text-shadow: 0 2px 0 #000; pointer-events: none; animation: rise 1s ease-out forwards; }
 @keyframes rise { to { transform: translateY(-6rem); opacity: 0; } }
 .controls { display: flex; flex-wrap: wrap; justify-content: center; align-items: center; gap: 1rem 2rem; padding-top: 1.75rem; }
+
+/* How many stats there are. */
+.figures { display: grid; grid-template-columns: 1fr 1fr; gap: 1rem 1.5rem; max-width: 34rem; margin: 2rem auto 0; text-align: center; }
+.figures div { display: flex; flex-direction: column-reverse; justify-content: flex-end; }
+.figures .big { grid-column: 1 / -1; font-size: 1.5rem; }
+.figures dd { margin: 0; font: 700 3rem/1.1 Almendra, Georgia, serif; color: var(--gold); text-shadow: 0 3px 0 #000; }
+.figures .big dd { font-size: clamp(5rem, 24vw, 8rem); }
 
 /* What it tracks: parchment cards, and each stat acts itself out. */
 section { padding-top: 5.5rem; }
@@ -180,7 +188,8 @@ footer { margin-top: 6rem; background: #120903; border-top: 3px solid var(--gold
 <main class="wrap">
   <header class="hero">
     <h1>How many times did you <span class="word" id="word">jump?</span></h1>
-    <p class="intro">Countless is an addon that keeps WoW Forever statistics for your characters, from deaths and gold to jumps and rolls of 1.</p>
+    <p class="intro">Countless is an addon that shows more than 220 WoW Forever statistics for your characters, from deaths and gold to jumps and rolls of 1.</p>
+    <p class="top-cta"><a class="button" href="https://www.curseforge.com/wow/addons/countless" data-umami-event="curseforge-top">Get Countless on CurseForge</a></p>
     <p class="private"><strong>Your stats stay with you.</strong> Countless doesn’t send your data anywhere.</p>
 
     <div class="stage" id="stage">
@@ -196,6 +205,11 @@ footer { margin-top: 6rem; background: #120903; border-top: 3px solid var(--gold
 
   <section aria-labelledby="tracks">
     <h2 id="tracks">What Countless counts</h2>
+    <dl class="figures">
+      <div class="big"><dt>stats in one window</dt><dd>220+</dd></div>
+      <div><dt>counted by Countless itself</dt><dd>150+</dd></div>
+      <div><dt>lifetime numbers WoW keeps</dt><dd>70+</dd></div>
+    </dl>
     <ul class="stats">
       <li>
         <div class="scene" aria-hidden="true"><i class="ring"></i><i class="runner"></i></div>
@@ -259,7 +273,7 @@ footer { margin-top: 6rem; background: #120903; border-top: 3px solid var(--gold
     <p>Countless does this for your characters, from the day you install it. Where WoW already keeps a lifetime number, it shows that one.</p>
     <p class="private"><strong>Your stats stay with you.</strong> Countless doesn’t send your data anywhere. It’s saved on your own computer, only to show it to you.</p>
     </div>
-    <p class="cta"><a class="button" href="https://www.curseforge.com/wow/addons/countless" data-umami-event="curseforge-click">Get Countless on CurseForge</a></p>
+    <p class="cta"><a class="button" href="https://www.curseforge.com/wow/addons/countless" data-umami-event="curseforge-bottom">Get Countless on CurseForge</a></p>
   </section>
 </main>
 
