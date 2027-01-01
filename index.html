@@ -17,6 +17,28 @@
 <link rel="icon" href="img/favicon.png">
 <link rel="apple-touch-icon" href="img/icon-180.png">
 <script defer src="https://cloud.umami.is/script.js" data-website-id="adcb1904-0428-43b4-9f9c-de3da589f1b7"></script>
+<script type="application/ld+json">
+{
+  "@context": "https://schema.org",
+  "@type": "SoftwareApplication",
+  "name": "Countless",
+  "description": "An addon that shows WoW Forever statistics for your characters.",
+  "applicationCategory": "GameApplication",
+  "applicationSubCategory": "World of Warcraft addon",
+  "url": "https://countlessaddon.com/",
+  "image": "https://countlessaddon.com/img/preview.png",
+  "downloadUrl": "https://www.curseforge.com/wow/addons/countless",
+  "offers": {
+    "@type": "Offer",
+    "price": "0",
+    "priceCurrency": "USD"
+  },
+  "author": {
+    "@type": "Person",
+    "name": "Prixzy"
+  }
+}
+</script>
 <style>
 /* Fonts are self-hosted and the artwork is CSS and SVG. The visit counter is the only thing loaded from elsewhere. */
 @font-face { font-family: Almendra; font-weight: 700; font-display: swap; src: url(fonts/almendra-latin-700-normal.woff2) format("woff2"); }
@@ -90,6 +112,7 @@ section h2 {
 /* Hero: the page counts your jumps. */
 .hero { text-align: center; padding-top: 2.5rem; }
 h1 .word { display: block; color: var(--gold); }
+h1 .sub { display: block; margin-top: .75rem; font: 500 clamp(1.25rem, 3.5vw, 1.6rem)/1.35 Alegreya, Georgia, serif; text-shadow: 0 2px 0 #000; }
 .word.swap { animation: swap .45s cubic-bezier(.2, 1.6, .4, 1); }
 @keyframes swap { from { transform: translateY(.6em) rotate(6deg); opacity: 0; } }
 .hero .intro { max-width: 34rem; margin: 1.25rem auto .75rem; }
@@ -174,6 +197,14 @@ figure { margin: 0; }
 img { display: block; max-width: 100%; height: auto; }
 figcaption { margin-top: 1rem; font-size: 1.05rem; text-align: center; }
 
+/* Questions that open on click. */
+.faq { max-width: 46rem; margin: 2.5rem auto 0; }
+.faq details { background: var(--grain), radial-gradient(#f3e6c0, var(--parchment) 60%, #c9ac70); color: var(--ink); border: 2px solid var(--gold-dark); border-radius: 6px; }
+.faq details + details { margin-top: .75rem; }
+.faq summary { cursor: pointer; padding: .75rem 1.25rem; }
+.faq h3 { display: inline; margin: 0; font: 800 1.15rem/1.4 Alegreya, Georgia, serif; color: var(--leather); }
+.faq p { padding: 0 1.25rem 1rem; }
+
 /* What this page counted, on a scroll. */
 .end { text-align: center; }
 .scroll { max-width: 46rem; margin: 2.5rem auto 0; padding: 2rem 1.5rem; }
@@ -199,8 +230,8 @@ footer { margin-top: 6rem; background: #120903; border-top: 3px solid var(--gold
 
 <main class="wrap">
   <header class="hero">
-    <h1>How many times did you <span class="word" id="word">jump?</span></h1>
-    <p class="intro">Countless is an addon that shows more than 220 WoW Forever statistics for your characters, from deaths and gold to jumps and rolls of 1.</p>
+    <h1>How many times did you <span class="word" id="word">jump?</span> <span class="sub">WoW Forever statistics for your characters</span></h1>
+    <p class="intro">The Countless addon shows more than 220 of them, from deaths and gold to jumps and rolls of 1.</p>
     <p class="top-cta"><a class="button" href="https://www.curseforge.com/wow/addons/countless" data-umami-event="curseforge-top">Get Countless on CurseForge</a></p>
     <p class="private"><strong>Your stats stay with you.</strong> Countless doesn’t send your data anywhere.</p>
 
@@ -269,6 +300,28 @@ footer { margin-top: 6rem; background: #120903; border-top: 3px solid var(--gold
       <img src="img/countless-inspect.webp" width="579" height="371" loading="lazy" alt="Countless showing another player’s statistics: most gold owned, total gold, kills, deaths, dungeons, bosses and health potions">
       <figcaption>Inspect another player to see the statistics WoW keeps for them.</figcaption>
     </figure>
+    </div>
+  </section>
+
+  <section aria-labelledby="questions">
+    <h2 id="questions">Questions</h2>
+    <div class="faq">
+      <details>
+        <summary><h3>How many times have I died in WoW Forever?</h3></summary>
+        <p>WoW keeps a lifetime death count for each character, and Countless shows it, deaths from before you installed it included. Where you died, at what level, and your last 20 deaths are counted from the day you install it.</p>
+      </details>
+      <details>
+        <summary><h3>How do I see my played time per level?</h3></summary>
+        <p>Type /cl, choose Time and open “Time per level”. Countless times your levels from the day you install it, so earlier levels are missing. Your total time played is the same number /played gives, from the character’s first day.</p>
+      </details>
+      <details>
+        <summary><h3>Can I see the statistics for all my characters together?</h3></summary>
+        <p>Yes. Pick “All characters” at the top of the window to see them together, and open a stat to compare. A character is included once you have logged in on it with Countless installed.</p>
+      </details>
+      <details>
+        <summary><h3>Does Countless count what I did before installing it?</h3></summary>
+        <p>Partly. Where WoW keeps a lifetime number, such as deaths, kills or total gold acquired, Countless shows it. What Countless counts itself, such as jumps and circles run, starts the day you install it.</p>
+      </details>
     </div>
   </section>
 
